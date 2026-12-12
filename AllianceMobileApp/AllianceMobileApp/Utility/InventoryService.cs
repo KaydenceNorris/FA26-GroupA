@@ -2,12 +2,9 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Json;
 using System.Security.Claims;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 
@@ -15,13 +12,15 @@ namespace AllianceMobileApp.Utility
 {
     public class InventoryService : IInventoryService
     {
+        private readonly HttpContext _context;
         private readonly IHttpClientFactory _factory;
         private readonly HttpClient _httpClient;
         private readonly JsonSerializerOptions _jsonSerializerOptions;
 
-        public InventoryService(IHttpClientFactory factory)
+        public InventoryService(IHttpClientFactory factory, HttpClient httpClient)
         {
             _factory = factory;
+            _httpClient = httpClient;
             _jsonSerializerOptions = new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -153,7 +152,8 @@ namespace AllianceMobileApp.Utility
                 new AuthenticationToken { Name = "access_token", Value = login.AuthToken}
             });
 
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties);
+            //Line Trouble, Won't Build due to context.
+            await _context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties);
 
             return login;
 
