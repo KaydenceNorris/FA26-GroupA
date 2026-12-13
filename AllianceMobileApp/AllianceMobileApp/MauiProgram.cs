@@ -37,7 +37,7 @@ namespace AllianceMobileApp
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddTransient<AuthHandler>(); builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7170");
+                client.BaseAddress = new Uri(DeviceInfo.Platform == DevicePlatform.Android ? "http://10.0.2.2:7170" : "https://localhost:7170");
             }).AddHttpMessageHandler<AuthHandler>();
 
 #if DEBUG
