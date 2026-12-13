@@ -15,6 +15,7 @@ namespace Alliance_Webapp.Models
         public string New_Value { get; set; }
         public string? User_Email { get; set; }
         public string? Item_Name { get; set; }
+        public string? Reason { get; set; }
 
     }
 }

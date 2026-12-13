@@ -232,7 +232,7 @@ public List<Item> RestockCheck()
         #endregion
 
         #region SubtractSupplyStock 
-        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail, int schoolId)
+        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail, int schoolId, string? reason)
         {
             var item = await _context.Item.FindAsync(itemId);
             if (item == null)
@@ -258,7 +258,7 @@ public List<Item> RestockCheck()
 
             item.Item_Unit_Amount = oldAmount - amountToSubtract;
 
-            if (!await AddStockRecord(item, userEmail, oldAmount, item.Item_Unit_Amount.Value, schoolId))
+            if (!await AddStockRecord(item, userEmail, oldAmount, item.Item_Unit_Amount.Value, schoolId, reason))
             {
                 return new ChangeStockResponseModel
                 {
@@ -281,7 +281,7 @@ public List<Item> RestockCheck()
         #endregion
 
         #region AddStockRecord
-        public async Task<bool> AddStockRecord(Item item, string userEmail, int oldAmount, int newAmount, int schoolId)
+        public async Task<bool> AddStockRecord(Item item, string userEmail, int oldAmount, int newAmount, int schoolId, string? reason = null)
         {
             // finding user id by email
             var user = await _context.User.FirstOrDefaultAsync(u => u.User_Email == userEmail);
@@ -302,7 +302,8 @@ public List<Item> RestockCheck()
                 Transaction_Date = DateTime.UtcNow,
                 Change_Desc = change > 0 ? $"Added {change} to stock" : $"Removed {-change} from stock",
                 Old_Value = oldAmount.ToString(),
-                New_Value = newAmount.ToString()
+                New_Value = newAmount.ToString(),
+                Reason = reason
             });
             return true;
         }
@@ -320,7 +321,7 @@ public List<Item> RestockCheck()
                 Transaction_Date = DateTime.UtcNow,
                 Change_Desc = $"Changed {field}",          // must NOT end in "to stock"/"from stock"
                 Old_Value = oldVal ?? "",
-                New_Value = newVal ?? ""
+                New_Value = newVal ?? "",
             });
             return true;
         }

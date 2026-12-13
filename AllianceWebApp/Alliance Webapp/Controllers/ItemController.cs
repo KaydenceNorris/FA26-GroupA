@@ -71,10 +71,10 @@ namespace Alliance_Webapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public Task<IActionResult> SubtractStock(int itemId, int amount, int schoolId) =>
-            ChangeStock("Item/SubtractSupplyStock", "amountToSubtract", itemId, amount, schoolId, "Removed");
+        public Task<IActionResult> SubtractStock(int itemId, int amount, int schoolId, string reason) =>
+            ChangeStock("Item/SubtractSupplyStock", "amountToSubtract", itemId, amount, schoolId, "Removed", reason);
 
-        private async Task<IActionResult> ChangeStock(string route, string amountName, int itemId, int amount, int schoolId, string verb)
+        private async Task<IActionResult> ChangeStock(string route, string amountName, int itemId, int amount, int schoolId, string verb, string? reason = null)
         {
             if (amount <= 0)
             {
@@ -85,9 +85,13 @@ namespace Alliance_Webapp.Controllers
             var client = _httpClientFactory.CreateClient("Api");
             try
             {
+                var url = $"{route}?itemId={itemId}&{amountName}={amount}&schoolId={schoolId}";
+
+                if (!string.IsNullOrWhiteSpace(reason))
+                    url += "&reason=" + Uri.EscapeDataString(reason);
+
+                var response = await client.PostAsync(url, null);
                 // the numbers go in the URL, with no request body
-                var response = await client.PostAsync(
-                    $"{route}?itemId={itemId}&{amountName}={amount}&schoolId={schoolId}", null);
 
                 if (!response.IsSuccessStatusCode)
                 {

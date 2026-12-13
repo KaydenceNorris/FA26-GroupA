@@ -240,33 +240,42 @@ namespace AllianceInventoryApi.API.Controllers
 
         #region Subtract Supply Stock
         [HttpPost("SubtractSupplyStock", Name = "SubtractSupplyStock")]
-        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, int schoolId)
+        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, int schoolId, string? reason)
+{
+    ChangeStockResponseModel response = new ChangeStockResponseModel();
+    try
+    {
+        // a check-out must have one of the two allowed reasons
+        if (reason != "Lab Day" && reason != "Practice")
         {
-            ChangeStockResponseModel response = new ChangeStockResponseModel();
-            try
-            {
-                if (itemId > 0 && amountToSubtract > 0)
-                {
-                    string userEmail = User.FindFirst("email")!.Value;
-
-                    response = await repository.SubtractSupplyStock(itemId, amountToSubtract, userEmail, schoolId).ConfigureAwait(true);
-                }
-                else
-                {
-                    response.Status = false;
-                    response.Message = "Subtract Supply Stock Failed";
-                    response.StatusCode = 0;
-                }
-            }
-            catch (Exception ex)
-            {
-                response.Status = false;
-                response.Message = "Subtract Supply Stock Failed";
-                response.StatusCode = 0;
-                Console.WriteLine(ex.Message);
-            }
+            response.Status = false;
+            response.Message = "Please choose a reason.";
+            response.StatusCode = 0;
             return response;
         }
+
+        if (itemId > 0 && amountToSubtract > 0)
+        {
+            string userEmail = User.FindFirst("email")!.Value;
+
+            response = await repository.SubtractSupplyStock(itemId, amountToSubtract, userEmail, schoolId, reason).ConfigureAwait(true);
+        }
+        else
+        {
+            response.Status = false;
+            response.Message = "Subtract Supply Stock Failed";
+            response.StatusCode = 0;
+        }
+    }
+    catch (Exception ex)
+    {
+        response.Status = false;
+        response.Message = "Subtract Supply Stock Failed";
+        response.StatusCode = 0;
+        Console.WriteLine(ex.Message);
+    }
+    return response;
+}
         #endregion
 
         #region Edit Item

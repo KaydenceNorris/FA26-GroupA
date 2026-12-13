@@ -27,7 +27,7 @@ else
 {
     <h2 class="mb-4">Transactions</h2>
 
-    @* Table 1: inventory moving to/from schools *@
+    @* Table 1: inventory moving *@
     <div class="card shadow-sm mb-4">
         <div class="card-header form-card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Stock Changes</h5>
@@ -62,13 +62,18 @@ else
                                 <td>@t.Transaction_Date</td>
                                 <td>@t.transaction_Type</td>
                                 <td class="fw-semibold">@t.Item_Name</td>
-                                <td>
+                                <td>                                    
                                     <span class="badge @(added ? "bg-success" : "bg-danger")">@(added ? "Added" : "Removed")</span>
                                     <span class="text-muted small">@t.Change_Desc</span>
+                                    @if (!string.IsNullOrWhiteSpace(t.Reason))
+                                    {
+                                        <span class="badge bg-secondary ms-1">@t.Reason</span>
+                                    }
                                 </td>
                                 <td class="text-end">@t.Old_Value</td>
                                 <td class="text-end">@t.New_Value</td>
                                 <td>@t.User_Email</td>
+
                             </tr>
                         }
                     }
