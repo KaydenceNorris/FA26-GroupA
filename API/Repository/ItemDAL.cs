@@ -101,6 +101,12 @@ namespace AllianceInventoryApi.API.Repository
 
             return RequestedItem ?? new Item();
         }
+
+        public async Task<Item> GetItemByItemId(int id)
+        {
+            var item = await _context.Item.FirstOrDefaultAsync(x => x.Item_ID == id);
+            return item ?? new Item();
+        }
         #endregion
 
         #region Create item

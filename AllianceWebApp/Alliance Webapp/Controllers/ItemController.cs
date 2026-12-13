@@ -180,7 +180,7 @@ namespace Alliance_Webapp.Controllers
         public async Task<IActionResult> EditItem(int id)
         {
             var client = _httpClientFactory.CreateClient("Api");
-            var response = await client.GetFromJsonAsync<GetItemResponseModel>($"Item/GetItem?Id={id}");
+            var response = await client.GetFromJsonAsync<GetItemResponseModel>($"Item/GetItemByItemId?Id={id}");
 
             Item? item = response?.Item;
             if (item == null) return NotFound();

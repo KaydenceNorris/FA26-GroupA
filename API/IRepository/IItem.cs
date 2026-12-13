@@ -19,6 +19,7 @@ namespace AllianceInventoryApi.API.IRepository
         Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail, int schoolId);
         Task<GetItemResponseModel> UpdateItem(Item item, string userEmail);
         Task<bool>DeleteItem(int id);
+        Task<Item> GetItemByItemId(int id);
 
     }
 }

@@ -176,6 +176,48 @@ namespace AllianceInventoryApi.API.Controllers
             }
             return response;
         }
+
+
+        [HttpGet("GetItemByItemId", Name = "GetItemByItemId")]
+        [AllowAnonymous]
+        public async Task<GetItemResponseModel> GetItemByItemId(int Id)
+        {
+            GetItemResponseModel response = new GetItemResponseModel();
+            try
+            {
+                if (Id > 0)
+                {
+                    Item RequestedItem = await repository.GetItemByItemId(Id).ConfigureAwait(true);
+
+                    if (RequestedItem != null)
+                    {
+                        response.Status = true;
+                        response.StatusCode = 200;
+                        response.Item = RequestedItem;
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "Get Failed";
+                        response.StatusCode = 0;
+                    }
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Item id invalid";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Get Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
         #endregion
 
         #region Create Item
