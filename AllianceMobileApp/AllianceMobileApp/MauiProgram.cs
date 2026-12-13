@@ -1,12 +1,12 @@
-﻿using AllianceMobileApp.ViewModel;
-using Microsoft.Extensions.Logging;
-using Refit;
-using Microsoft.Extensions.Http;
-using ZXing.Net.Maui.Controls;
-using CommunityToolkit.Mvvm;
-using AllianceMobileApp.Utility;
-using CommunityToolkit.Maui;
+﻿using AllianceMobileApp.Utility;
+using AllianceMobileApp.ViewModel;
 using AllianceMobileApp.Views;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Mvvm;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Http;
+using Microsoft.Extensions.Logging;
+using ZXing.Net.Maui.Controls;
 
 namespace AllianceMobileApp
 {
@@ -24,22 +24,30 @@ namespace AllianceMobileApp
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-            //builder.Services.AddRefitGeneratedClient<IInventoryService>()
-            //    .ConfigureHttpClient(client =>
-            //    {
-            //        client.BaseAddress = new Uri("https://localhost:7170/");
-            //        client.DefaultRequestHeaders.Add("Accept", "application/json");
-            //    });
 
-            //Leaving This here for Posterity, if we ever have issues with too many calls flooding the sockets implementing this *may(??)* Help
+            // Authentication -------------
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.LoginPath = "/User/Login";
+                options.Cookie.HttpOnly = true;
+                options.SlidingExpiration = false;   // cookie ends when the token ends
+            });
+            //Http Handling ---------------
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<AuthHandler>(); builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
+            {
+                client.BaseAddress = new Uri(DeviceInfo.Platform == DevicePlatform.Android ? "http://10.0.2.2:7170" : "https://localhost:7170");
+            }).AddHttpMessageHandler<AuthHandler>();
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
-            Routing.RegisterRoute("BarcodeIn", typeof(BarcodeScanIn));
+            builder.Services.AddTransient<Login>();
+            builder.Services.AddTransient<LoginViewModel>();
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<MainPageViewModel>();
             builder.Services.AddTransient<BarcodeScanIn>();
-            builder.Services.AddTransient<BarcodeScanInViewModel>();
             builder.Services.AddTransient<ItemDetails>();
             builder.Services.AddTransient<ItemDetailsViewModel>();
             return builder.Build();

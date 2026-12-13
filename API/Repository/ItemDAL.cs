@@ -71,7 +71,7 @@ namespace AllianceInventoryApi.API.Repository
                 {
                     RequestedItem = await Task.Run(() =>
                     {
-                        var query = _context.Item.SingleOrDefault(x => x.Item_ID == Id);
+                        var query = _context.Item.SingleOrDefault(x => x.Item_Serial_Number == Id);
 
                         if (query != null)
                         {

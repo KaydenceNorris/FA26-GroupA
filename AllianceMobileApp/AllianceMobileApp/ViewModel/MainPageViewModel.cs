@@ -2,7 +2,6 @@
 using AllianceMobileApp.Utility;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Refit;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -15,14 +14,15 @@ namespace AllianceMobileApp.ViewModel
     public partial class MainPageViewModel : ObservableObject
     {
 
-        private readonly IInventoryService _inventoryAPI = RestService.ForGenerated<IInventoryService>("https://localhost:7170/", GetAllItemsResponseCONTEXT.Default);
-        
+        private readonly IInventoryService _inventoryAPI;
+
         private GetAllItemsResponseModel response;
 
         public ObservableCollection<Item> listItems { get; set; }
 
-        public MainPageViewModel()
+        public MainPageViewModel(IInventoryService inventoryService)
         {
+            _inventoryAPI = inventoryService;
             this.listItems = new ObservableCollection<Item>();
             
         }
@@ -52,6 +52,11 @@ namespace AllianceMobileApp.ViewModel
                 
                 listItems.Add(item);
             }
+        }
+        [RelayCommand]
+        private async Task GoToLoginAsync(CancellationToken cancellationToken = default)
+        {
+            await Shell.Current.GoToAsync($"///Login");
         }
         [RelayCommand]
         private async Task GoToBarcodeAsync(CancellationToken cancellationToken = default)

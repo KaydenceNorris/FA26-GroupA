@@ -5,13 +5,19 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:AllianceMobileApp"
     xmlns:Views="clr-namespace:AllianceMobileApp.Views"
+    FlyoutBehavior="Disabled"
     Title="AllianceMobileApp">
 
     <ShellContent
-        Title="Home"
+        Title="Login"
+        ContentTemplate="{DataTemplate Views:Login}"
+        Route="Login" />
+    
+    <ShellContent
+        Title="Items"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
-
+    
     <ShellContent
         Title="Barcode"
         ContentTemplate="{DataTemplate Views:BarcodeScanIn}"

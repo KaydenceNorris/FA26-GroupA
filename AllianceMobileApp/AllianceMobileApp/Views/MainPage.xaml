@@ -8,40 +8,66 @@
     <ContentPage.Behaviors>
         <mct:EventToCommandBehavior Command="{Binding GetItemsCommand}" BindingContext="{Binding Path=BindingContext, Source={x:Reference ItemsPage}, x:Datatype=ContentPage}" EventName ="Appearing"/>
     </ContentPage.Behaviors>
-
-    <VerticalStackLayout>
-        <HorizontalStackLayout>
-            <Label Text="Serial #"/>
-            <Label Text="Name"/>
-            <Label Text="Amount"/>
-        </HorizontalStackLayout>
-        <Button Text="Barcodes" Command="{Binding GoToBarcodeCommand}"/>
-        <CollectionView ItemsSource="{Binding listItems}" x:Name="ItemsViews">
-            <CollectionView.EmptyView>
-            <Label Text="No Items found." HorizontalOptions="Center" VerticalOptions="Center"/>
-        </CollectionView.EmptyView>
-        <CollectionView.ItemTemplate>
-            <DataTemplate>
-                <Grid ColumnDefinitions="*,Auto" Padding="12,8">
-                        <HorizontalStackLayout x:Name="Item">
-                            <HorizontalStackLayout.Behaviors>
-                                <mct:TouchBehavior
-                                    HoveredBackgroundColor="Grey"
-                                    Command="{Binding Source={x:Reference ItemsViews}, Path=BindingContext.GoToDetailsCommand}"
-                                    CommandParameter="{Binding .}"
-                                    BindingContext="{Binding Source={x:Reference Item}, Path=BindingContext}"
-                                    />
-                            </HorizontalStackLayout.Behaviors>
-                            <Label Text="{Binding Item_Serial_Number}"/>
-                        <!--Serial-->
-                            <Label Text="{Binding Item_Name}"/>
-                        <!--Name-->
-                            <Label Text="{Binding Item_Unit_Amount}"/>
-                        <!--Amount-->
-                    </HorizontalStackLayout>
+    <ScrollView>
+        <VerticalStackLayout>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Padding="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0"  Text="SignOut" Command="{Binding GoToLoginCommand}"/>
+                    <Button Grid.Column="2" Text="Barcodes" Command="{Binding GoToBarcodeCommand}"/>
                 </Grid>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-        </CollectionView>
-    </VerticalStackLayout>
+                <Grid Grid.Row="1" BackgroundColor="#0A3A54" Padding="12,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" HorizontalTextAlignment="Center" Text="Serial #" FontAttributes="Bold"/>
+                    <Label Grid.Column="1" HorizontalTextAlignment="Center" Text="Name" FontAttributes="Bold"/>
+                    <Label Grid.Column="2" HorizontalTextAlignment="Center" Text="Amount" FontAttributes="Bold"/>
+                </Grid>
+                <CollectionView Grid.Row="2" ItemsSource="{Binding listItems}" x:Name="ItemsViews">
+                    <CollectionView.EmptyView>
+                    <Label Text="No Items found." HorizontalOptions="Center" VerticalOptions="Center"/>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout x:Name="Item">
+                                <VerticalStackLayout.Behaviors>
+                                    <mct:TouchBehavior
+                                            HoveredBackgroundColor="Grey"
+                                            Command="{Binding Source={x:Reference ItemsViews}, Path=BindingContext.GoToDetailsCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BindingContext="{Binding Source={x:Reference Item}, Path=BindingContext}"
+                                            />
+                                </VerticalStackLayout.Behaviors>
+                                <Grid Padding="12,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" HorizontalTextAlignment="Center" Text="{Binding Item_Serial_Number}"/>
+                                    <!--Serial-->
+                                    <Label Grid.Column="1"  HorizontalTextAlignment="Center" Text="{Binding Item_Name}"/>
+                                    <!--Name-->
+                                    <Label Grid.Column="2" HorizontalTextAlignment="Center" Text="{Binding Item_Unit_Amount}"/>
+                                    <!--Amount-->
+                                </Grid>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
