@@ -1,35 +1,138 @@
-﻿@using Alliance_Webapp.Models;
-@model GetItemResponseModel;
+﻿@using Alliance_Webapp.Models
+@model GetItemResponseModel
 @{
-        ViewData["Title"] = "Item Details";
+    ViewData["Title"] = "Item Details";
+
+    // Schools for the stock popup dropdown (empty list if the controller did not set any)
+    var schools = (ViewBag.Schools as List<SchoolModel>) ?? new List<SchoolModel>();
 }
-<div class="container text-start">
-    <div class="col">
-        <div class="row">
-            <img src="@Model.Item.Item_Image" />
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="container item-detail text-start">
+
+    <h1 class="text-uppercase fw-bold mb-3">@Model.Item.Item_Name</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="item-detail-image mb-3">
+                @if (Model.Item.Item_Image != null)
+                {
+                    var base64String = Convert.ToBase64String(Model.Item.Item_Image);
+                    <img src="data:image/webp;base64,@base64String" alt="@Model.Item.Item_Name" />
+                }
+                else
+                {
+                    <span class="text-muted">No image</span>
+                }
+            </div>
+
+            <div class="item-detail-box mb-3">
+                <span class="item-detail-label">Desc:</span> @Model.Item.Item_Desc
+            </div>
+
+            <div class="item-detail-box">
+                <span class="item-detail-label">Notes:</span> @Model.Item.Item_Notes
+            </div>
         </div>
-        <div class="row">
-            Desc: @Model.Item.Item_Desc
-        </div>
-        <div class="row">
-            Notes: @Model.Item.Item_Notes
-        </div>
-    </div>
-    <div class="col">
-        <div class="row">
-           Serial Num: @Model.Item.Item_Serial_Number
-        </div>
-        <div class="row">
-            Amount: @Model.Item.Item_Unit_Amount
-        </div>
-        <div class="row">
-            Restock Amount: @Model.Item.Item_Low_ALert_Number
-        </div>
-        <div class="row">
-            Purchase Date: @Model.Item.Item_Purchase_Date
-        </div>
-        <div class="row">
-            Service Date: @Model.Item.Item_Service_Date
+
+        <div class="col-lg-5 d-flex flex-column">
+
+            <div class="item-detail-row">
+                <span class="item-detail-label">Serial number:</span> @Model.Item.Item_Serial_Number
+            </div>
+            <div class="item-detail-row">
+                <span class="item-detail-label">Amount:</span> @Model.Item.Item_Unit_Amount
+            </div>
+            <div class="item-detail-row">
+                <span class="item-detail-label">Restock Amount:</span> @Model.Item.Item_Low_ALert_Number
+            </div>
+            <div class="item-detail-row">
+                <span class="item-detail-label">Purchase Date:</span> @Model.Item.Item_Purchase_Date?.ToString("MMM d, yyyy")
+            </div>
+            <div class="item-detail-row">
+                <span class="item-detail-label">Service Date:</span> @Model.Item.Item_Service_Date?.ToString("MMM d, yyyy")
+            </div>
+
+            <div class="item-detail-actions d-flex flex-column gap-2 mt-auto align-self-end">
+                <button type="button" class="btn btn-success"
+                        data-bs-toggle="modal" data-bs-target="#stockModal"
+                        data-title="Add stock" data-url="@Url.Action("AddStock", "Item")">
+                    Check In
+                </button>
+                <button type="button" class="btn btn-danger"
+                        data-bs-toggle="modal" data-bs-target="#stockModal"
+                        data-title="Subtract stock" data-url="@Url.Action("SubtractStock", "Item")">
+                    Check Out
+                </button>
+                <a asp-controller="Item" asp-action="Barcode"
+                   asp-route-id="@Model.Item.Item_ID"
+                   asp-route-serialnumber="@Model.Item.Item_Serial_Number"
+                   class="btn btn-secondary">Download barcode</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Item" asp-action="EditItem" asp-route-id="@Model.Item.Item_ID"
+                       class="btn btn-outline-primary">Edit</a>
+
+                    <form asp-controller="Item" asp-action="DeleteItem" asp-route-id="@Model.Item.Item_ID" method="post"
+                          onsubmit="return confirm('Delete this item?');">
+                        <button type="submit" class="btn btn-outline-danger w-100">Delete</button>
+                    </form>
+                }
+            </div>
         </div>
     </div>
 </div>
+
+@* Stock popup (opened by Check In / Check Out) *@
+<div class="modal fade" id="stockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="stockForm" method="post" asp-action="AddStock">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="stockModalTitle">Add stock</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="itemId" value="@Model.Item.Item_ID" />
+
+                    <label for="amount" class="form-label">How many?</label>
+                    <input type="number" name="amount" id="amount" min="1" class="form-control" required />
+
+                    <label for="schoolId" class="form-label mt-3">School</label>
+                    <select name="schoolId" id="schoolId" class="form-select" required>
+                        <option value="">Select a school...</option>
+                        @foreach (var school in schools)
+                        {
+                            <option value="@school.School_ID">@school.School_Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('stockModal').addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            document.getElementById('stockModalTitle').textContent = button.dataset.title;
+            document.getElementById('stockForm').action = button.dataset.url;
+            document.getElementById('amount').value = '';
+        });
+    </script>
+}

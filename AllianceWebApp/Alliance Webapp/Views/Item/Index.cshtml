@@ -1,62 +1,74 @@
-﻿
-@using Alliance_Webapp.Models;
+﻿@using Alliance_Webapp.Models
 @model GetAllItemsResponseModel
 @{
     ViewData["Title"] = "Home page";
+    var items = Model?.ItemList;
 }
 
-<div class="text-center">
-    <h2>Items</h2>
-    <table class="table table-sm table-striped table-bordered m-2 table-hover">
-        <thead>
-            <tr>
-                <th>Serial #</th>
-                <th>Name</th>
-                <th>Desc</th>
-                <th>Notes</th>
-                <th>Amount</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null)
-            {
-                @if (Model.ItemList != null)
-                {
-                    @if (Model.ItemList.Count != 0)
-                    {
+@if (Model == null || items == null)
+{
+    // Message if the model or items are null
+    <div class="alert alert-danger">Uh oh! Something went wrong!</div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Items</h2>
+        <input type="search" id="itemSearch" class="form-control w-auto" placeholder="Search items..." />
+    </div>
 
-                    
-                        @foreach (var item in Model.ItemList)
-                        {
-                            <tr class="position-relative">
-                                <td>@item.Item_Serial_Number</td>
-                                <td>@item.Item_Name</td>
-                                <td>@item.Item_Desc</td>
-                                <td>Item_Notes</td>
-                                <td>@item.Item_Unit_Amount</td>
-                                <td><a class="stretched-link" asp-controller="Item" asp-action="ItemDetail" asp-route-SId="@item.Item_Serial_Number"></a></td>
-                            </tr>
-                        }
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table id="itemTable" class="table table-hover align-middle mb-0 item-table">
+                <thead>
+                    <tr>
+                        <th>Serial #</th>
+                        <th>Name</th>
+                        <th>Desc</th>
+                        <th>Notes</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No items yet</td>
+                        </tr>
                     }
                     else
                     {
-                        <tr>
-                            <td colspan="5">Empty</td>
-                        </tr>
+                        @foreach (var item in items)
+                        {
+                            bool isLow = item.Item_Low_ALert_Number != null &&
+                                         (item.Item_Unit_Amount ?? 0) <= item.Item_Low_ALert_Number;
+                            <tr class="position-relative">
+                                <td>@item.Item_Serial_Number</td>
+                                <td class="fw-semibold">@item.Item_Name</td>
+                                <td>@item.Item_Desc</td>
+                                <td>@item.Item_Notes</td>
+                                <td class="text-end">
+                                    @item.Item_Unit_Amount
+                                    @if (isLow)
+                                    {
+                                        // Badge to show low items in the table without highlighting the whole row
+                                        <span class="badge rounded-pill low-badge ms-1">Low</span>
+                                    }
+                                    <a class="stretched-link" asp-controller="Item" asp-action="ItemDetail" asp-route-id="@item.Item_ID"></a>
+                                </td>
+                            </tr>
+                        }
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5">Uh oh! Something went wrong!</td>
-                    </tr>
-                }
-            }
-            else {
-                <tr>
-                    <td colspan="5">Uh oh! Something went wrong!</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <ul id="itemPager" class="pagination pagination-sm justify-content-center mb-0"></ul>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/table-paging.js"></script>
+    <script>tablePaging('itemTable', 'itemSearch', 'itemPager', 15);</script>
+}

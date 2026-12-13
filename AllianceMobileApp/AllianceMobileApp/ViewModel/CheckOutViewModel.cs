@@ -4,7 +4,7 @@ using System.Text;
 
 namespace AllianceMobileApp.ViewModel
 {
-    public class BarcodeScanOutViewModel
+    public class CheckOutViewModel
     {
     }
 }

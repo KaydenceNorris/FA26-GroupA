@@ -1,4 +1,7 @@
 ﻿using AllianceInventoryApi.API.Models;
+using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AllianceInventoryApi.API.IRepository
 {
@@ -10,6 +13,12 @@ namespace AllianceInventoryApi.API.IRepository
         /// <returns></returns>
         List<Item> GetAllItems();
         List<Item> RestockCheck();
-        Task<Item> GetItemBySId(int SId);
+        Task<Item> GetItemById(int Id);
+        Task<GetItemResponseModel>AddItem(Item item);
+        Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, string userEmail, int schoolId);
+        Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail, int schoolId);
+        Task<GetItemResponseModel> UpdateItem(Item item, string userEmail);
+        Task<bool>DeleteItem(int id);
+
     }
 }

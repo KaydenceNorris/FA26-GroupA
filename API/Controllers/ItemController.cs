@@ -1,10 +1,12 @@
-﻿using AllianceInventoryApi.API.Repository;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using AllianceInventoryApi.API.Data;
+﻿using AllianceInventoryApi.API.Data;
 using AllianceInventoryApi.API.IRepository;
 using AllianceInventoryApi.API.Models;
+using AllianceInventoryApi.API.Repository;
 using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace AllianceInventoryApi.API.Controllers
@@ -136,14 +138,14 @@ namespace AllianceInventoryApi.API.Controllers
 
         [HttpGet("GetItem", Name = "GetItem")]
         [AllowAnonymous]
-        public async Task<GetItemResponseModel> GetItemBySId(int SId)
+        public async Task<GetItemResponseModel> GetItemById(int Id)
         {
             GetItemResponseModel response = new GetItemResponseModel();
             try
             {
-                if (SId > 0)
+                if (Id > 0)
                 {
-                    Item RequestedItem = await repository.GetItemBySId(SId).ConfigureAwait(true);
+                    Item RequestedItem = await repository.GetItemById(Id).ConfigureAwait(true);
 
                     if (RequestedItem != null)
                     {
@@ -173,6 +175,161 @@ namespace AllianceInventoryApi.API.Controllers
                 Console.WriteLine(ex.Message);
             }
             return response;
+        }
+        #endregion
+
+        #region Create Item
+        [HttpPost("AddItem", Name = "AddItem")]
+        public async Task<GetItemResponseModel> AddItem(Item item)
+        {
+            GetItemResponseModel response = new GetItemResponseModel();
+            try
+            {
+                if (item != null)
+                {
+                    response = await repository.AddItem(item).ConfigureAwait(true);
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Create Failed";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Create Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
+
+        #region Add Supply Stock
+        [HttpPost("AddSupplyStock", Name = "AddSupplyStock")]
+        public async Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, int schoolId)
+        {
+            ChangeStockResponseModel response = new ChangeStockResponseModel();
+            try
+            {
+                if (itemId > 0 && amountToAdd > 0)
+                {
+                    string userEmail = User.FindFirst("email")!.Value;
+
+                    response = await repository.AddSupplyStock(itemId, amountToAdd, userEmail, schoolId).ConfigureAwait(true);
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Add Supply Stock Failed";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Add Supply Stock Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
+
+        #region Subtract Supply Stock
+        [HttpPost("SubtractSupplyStock", Name = "SubtractSupplyStock")]
+        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, int schoolId)
+        {
+            ChangeStockResponseModel response = new ChangeStockResponseModel();
+            try
+            {
+                if (itemId > 0 && amountToSubtract > 0)
+                {
+                    string userEmail = User.FindFirst("email")!.Value;
+
+                    response = await repository.SubtractSupplyStock(itemId, amountToSubtract, userEmail, schoolId).ConfigureAwait(true);
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Subtract Supply Stock Failed";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Subtract Supply Stock Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
+
+        #region Edit Item
+        [Authorize(Roles = "Admin")]
+        [HttpPost("UpdateItem", Name = "UpdateItem")]
+        public async Task<GetItemResponseModel> UpdateItem(Item item)
+        {
+            // set up response object
+            var response = new GetItemResponseModel();
+
+            // check for null user object
+            if (item == null)
+            {
+                response.Status = false;
+                response.StatusCode = 500;
+                response.Message = "invalid request";
+                return response;
+            }
+
+            try
+            {
+                var userEmail = User.FindFirst("email")?.Value ?? "";
+                var updateResult = await repository.UpdateItem(item, userEmail).ConfigureAwait(true);
+
+                // Check status
+                if (updateResult == null || updateResult.StatusCode == 500)
+                {
+                    response.Status = false;
+                    response.StatusCode = 500;
+                    response.Message = "invalid request";
+                    return response;
+                }
+
+                // Prep response object
+                response.Status = true;
+                response.StatusCode = 200;
+                response.Message = "Update Successful";
+
+
+                response.Item = updateResult.Item;
+
+
+                //return
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"UpdateItem -- {ex.Message}");
+                response.Status = false;
+                response.StatusCode = 500;
+                response.Message = "invalid request";
+                return response;
+            }
+        }
+        #endregion
+
+        #region DeleteItem
+        [Authorize(Roles = "Admin")]
+        [HttpPost("DeleteItem", Name = "DeleteItem")]
+        public async Task<IActionResult> DeleteItem(int id)
+        {
+            var ok = await repository.DeleteItem(id);
+            return ok ? Ok() : NotFound();
         }
         #endregion
     }

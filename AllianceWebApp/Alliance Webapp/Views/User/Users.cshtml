@@ -1,0 +1,80 @@
+﻿@using Alliance_Webapp.Models
+@model GetAllUserResponseModel
+@{
+    ViewData["Title"] = "Users";
+    var users = Model?.UserList;
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (Model == null || users == null)
+{
+    <div class="alert alert-danger">Uh oh! Something went wrong!</div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Users</h2>
+        <div class="d-flex gap-2">
+            <input type="search" id="userSearch" class="form-control w-auto" placeholder="Search users..." />
+            <a asp-controller="User" asp-action="AddUser" class="btn btn-primary">Add User</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table id="userTable" class="table table-hover align-middle mb-0 item-table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (users.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No users yet</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in users)
+                        {
+                            <tr class="position-relative">
+                                <td class="fw-semibold">@user.User_Email</td>
+                                <td>
+                                    <span class="badge @(user.User_Role == "Admin" ? "bg-primary" : "bg-secondary")">@user.User_Role</span>
+                                </td>
+                                <td class="text-end">
+                                    <a class="stretched-link text-decoration-none me-3" asp-controller="User" asp-action="EditUser" asp-route-id="@user.User_ID">Edit</a>
+                                    <form asp-controller="User" asp-action="DeleteUser" asp-route-id="@user.User_ID" method="post"
+                                          class="d-inline position-relative" style="z-index:2"
+                                          onsubmit="return confirm('Delete @user.User_Email?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <ul id="userPager" class="pagination pagination-sm justify-content-center mb-0"></ul>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/table-paging.js"></script>
+    <script>tablePaging('userTable', 'userSearch', 'userPager', 15);</script>
+}

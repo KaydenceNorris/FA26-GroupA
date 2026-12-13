@@ -1,15 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace AllianceInventoryApi.API.Models
+namespace AllianceInventoryApi.API.Models;
 
-public class Edit
+public class Edits
 {
-    public string ItemName { get; set; }
-    public decimal ItemUnitAmount { get; set; }
-    public string ItemImage { get; set; }
-    public string ItemDesc { get; set; }
-    public DateTime? ItemPurchaseDate { get; set; }
-    public DateTime? ItemServiceDate { get; set; }
-    public string ItemSerialNumber { get; set; }
-    public string ItemNotes { get; set; }
+
+    public class Edit
+    {
+        public string ItemName { get; set; }
+        public decimal ItemUnitAmount { get; set; }
+        public string ItemImage { get; set; }
+        public string ItemDesc { get; set; }
+        public DateTime? ItemPurchaseDate { get; set; }
+        public DateTime? ItemServiceDate { get; set; }
+        public string ItemSerialNumber { get; set; }
+        public string ItemNotes { get; set; }
+    }
 }

@@ -1,52 +1,73 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls"
-             x:Class="AllianceMobileApp.MainPage">
+             xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="AllianceMobileApp.MainPage"
+             x:Name="ItemsPage">
 
-    <Grid RowDefinitions="128,*,Auto">
-        <zxing:CameraBarcodeReaderView
-              Grid.Row="0"
-              Grid.RowSpan="3"
-              x:Name="barcodeView"
-              BarcodesDetected="BarcodeDetected"/>
-        <Border 
-            Grid.Row="0"
-            Margin="24,12"
-            Padding="14,10"
-            BackgroundColor="#CC000000"
-            Stroke="#55FFFFFF"
-            StrokeThickness="1"
-            HorizontalOptions="Fill"
-            VerticalOptions="Center">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="16" />
-            </Border.StrokeShape>
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="ResultPanel_Tapped" />
-            </Border.GestureRecognizers>
-            <VerticalStackLayout Spacing="2">
-                <Label
-		    x:Name="ResultFormatLabel"
-		    Text="Ready to scan"
-		    FontSize="12"
-		    FontAttributes="Bold"
-		    TextColor="#BDBDBD" />
-                    <Label
-		    x:Name="ResultValueLabel"
-		    Text="Point camera at a barcode"
-		    FontSize="16"
-		    FontAttributes="Bold"
-		    MaxLines="2"
-		    LineBreakMode="TailTruncation"
-		    TextColor="White" />
-                    <Label
-		    x:Name="ResultHintLabel"
-		    Text="Tap to view full value"
-		    FontSize="11"
-		    IsVisible="False"
-		    TextColor="#BDBDBD" />
-            </VerticalStackLayout>
-        </Border>
-    </Grid>
+    <ContentPage.Behaviors>
+        <mct:EventToCommandBehavior Command="{Binding GetItemsCommand}" BindingContext="{Binding Path=BindingContext, Source={x:Reference ItemsPage}, x:Datatype=ContentPage}" EventName ="Appearing"/>
+    </ContentPage.Behaviors>
+    <ScrollView>
+        <VerticalStackLayout>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Padding="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0"  Text="SignOut" Command="{Binding GoToLoginCommand}"/>
+                    <Button Grid.Column="2" Text="Barcodes" Command="{Binding GoToBarcodeCommand}"/>
+                </Grid>
+                <Grid Grid.Row="1" BackgroundColor="#0A3A54" Padding="12,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" HorizontalTextAlignment="Center" Text="Serial #" FontAttributes="Bold"/>
+                    <Label Grid.Column="1" HorizontalTextAlignment="Center" Text="Name" FontAttributes="Bold"/>
+                    <Label Grid.Column="2" HorizontalTextAlignment="Center" Text="Amount" FontAttributes="Bold"/>
+                </Grid>
+                <CollectionView Grid.Row="2" ItemsSource="{Binding listItems}" x:Name="ItemsViews">
+                    <CollectionView.EmptyView>
+                    <Label Text="No Items found." HorizontalOptions="Center" VerticalOptions="Center"/>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout x:Name="Item">
+                                <VerticalStackLayout.Behaviors>
+                                    <mct:TouchBehavior
+                                            HoveredBackgroundColor="Grey"
+                                            Command="{Binding Source={x:Reference ItemsViews}, Path=BindingContext.GoToDetailsCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BindingContext="{Binding Source={x:Reference Item}, Path=BindingContext}"
+                                            />
+                                </VerticalStackLayout.Behaviors>
+                                <Grid Padding="12,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" HorizontalTextAlignment="Center" Text="{Binding Item_Serial_Number}"/>
+                                    <!--Serial-->
+                                    <Label Grid.Column="1"  HorizontalTextAlignment="Center" Text="{Binding Item_Name}"/>
+                                    <!--Name-->
+                                    <Label Grid.Column="2" HorizontalTextAlignment="Center" Text="{Binding Item_Unit_Amount}"/>
+                                    <!--Amount-->
+                                </Grid>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

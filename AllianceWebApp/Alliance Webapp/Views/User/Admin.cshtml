@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Admin";
+}
+
+<h2 class="mb-4">Admin</h2>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+        <div class="card admin-card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Users</h5>
+                <p class="card-text text-muted">View all users and change their roles or passwords.</p>
+                <a asp-controller="User" asp-action="Users" class="btn btn-primary">See Users</a>
+                <a asp-controller="User" asp-action="AddUser" class="btn btn-primary">Add User</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card admin-card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Inventory</h5>
+                <p class="card-text text-muted">Add a new item category to the inventory.</p>
+                <a asp-controller="Item" asp-action="AddItem" class="btn btn-primary">Add Item</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card admin-card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Transactions</h5>
+                <p class="card-text text-muted">See stock added or removed, who did it, and which school it went to.</p>
+                <a asp-controller="User" asp-action="TransactionView" class="btn btn-primary">View Transactions</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card admin-card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Schools</h5>
+                <p class="card-text text-muted">View the schools that stock can be checked out to, and add new ones.</p>
+                <a asp-controller="School" asp-action="Index" class="btn btn-primary">Manage Schools</a>
+                <a asp-controller="School" asp-action="AddSchool" class="btn btn-primary">Add School</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="AllianceMobileApp.Views.ItemDetails"
+             x:Name="Details">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="3*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="2*"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="4*"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0" Text="{Binding Item.Item_Name}" FontSize="20" FontAttributes="Bold"/>
+            <Button Grid.Column="2" HorizontalOptions="End"
+            x:Name="Back"
+            Text="X"
+            BackgroundColor="Transparent"
+            TextColor="Red"
+            FontSize="30"
+            FontAttributes="Bold"
+            HeightRequest="15"
+            Command="{Binding GoToItemsListCommand}"
+            />
+        </Grid>
+        <Image Source="{Binding Img}" SemanticProperties.Description="{Binding Item.Item_Name}" MaximumHeightRequest="200" Grid.Row="1"/>
+        <Label Grid.Row="2"
+            Text="{Binding Item.Item_Serial_Number}"
+            VerticalOptions="Center" 
+            HorizontalOptions="Center" />
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0" HorizontalTextAlignment="Start" Text="{Binding Item.Item_Unit_Amount, StringFormat='Quantity: {0:F0}'}" Padding="5"/>
+            <Label Grid.Column="1" HorizontalTextAlignment="Start" Text="{Binding Item.Item_Low_ALert_Number, StringFormat='Alert Number: {0:F0}'}" Padding="5"/>
+        </Grid>
+        <Label Grid.Row="4" Text="{Binding Item.Item_Desc}"/>
+        <Label Grid.Row="5" Text="{Binding Item.Item_Notes}"/>
+        <Grid Grid.Row="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0" Text="{Binding Item.Item_Purchase_Date}"/>
+            <Label Grid.Column="1"  Text="{Binding Item.Item_Service_Date}"/>
+        </Grid>
+        <Grid Grid.Row="7">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0"
+                x:Name="btnCheckIn"
+                Text="CheckIn"
+                BackgroundColor="#0A3A54"
+                TextColor="White"
+                FontSize="18"
+                CornerRadius="10"
+                HeightRequest="30"
+                Command="{Binding CheckInCommand}"
+                />
+            <Button Grid.Column="2"
+                x:Name="btnCheckOut"
+                Text="CheckOut"
+                BackgroundColor="#0A3A54"
+                TextColor="White"
+                FontSize="18"
+                CornerRadius="10"
+                HeightRequest="30"
+                Command="{Binding CheckOutCommand}"
+                />
+        </Grid>
+    </Grid>
+</ContentPage>

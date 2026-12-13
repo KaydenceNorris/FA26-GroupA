@@ -18,7 +18,8 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
+    background-color: #f8f6f2;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -29,3 +30,100 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* ---- Item detail page ---- */
+.item-detail-image {
+    height: 450px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: .25rem;
+}
+
+.item-detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.item-detail-box {
+    background: #d9d9d9;
+    padding: .5rem .75rem;
+    min-height: 90px;
+    border-radius: .25rem;
+}
+
+.item-detail-row {
+    margin-bottom: 1.5rem;
+}
+
+.item-detail-label {
+    font-weight: 600;
+}
+
+.item-detail-actions {
+    min-width: 150px;
+}
+
+.item-detail-actions .btn {
+    border-radius: .75rem;
+    font-weight: 600;
+}
+
+
+/* ---- Top navigation bar --- /**/
+.app-navbar {
+    background-color: #0b3a53;
+}
+.app-navbar .navbar-brand img {
+    height: 44px;
+    width: auto;
+}
+
+.app-navbar .nav-link,
+.app-navbar .btn-link.nav-link {
+    color: #fff;
+}
+
+.app-navbar .nav-link:hover {
+    color: #c9c9c9;
+}/*-- INDEX --*/
+.item-table tbody tr {
+    cursor: pointer;
+}
+
+.item-table {
+    --bs-table-bg: #eeeeee;
+    border-left-style: solid;
+    border-right-style: solid;
+}
+
+
+.item-table tr.low-stock td:first-child {
+    box-shadow: inset 4px 0 0 #d9534f;
+}
+
+.low-badge {
+    background-color: #d9534f;
+    color: #fff;
+    font-weight: 500;
+}
+/* ---- Forms ---- */
+.form-card {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.form-card-header {
+    background-color: #0b3a53; /* matches the navbar */
+    color: #fff;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    border-top: 1px solid #dee2e6;
+    padding-top: 1rem;
+    margin-top: 1.5rem;
+}

@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Add School";
+}
+
+<div class="form-card form-card-narrow card shadow-sm">
+    <div class="card-header form-card-header">
+        <h4 class="mb-0">Add School</h4>
+    </div>
+
+    <div class="card-body">
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">@TempData["Message"]</div>
+        }
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+        }
+
+        <form asp-action="AddSchool" method="post">
+            <div class="mb-3">
+                <label for="schoolName" class="form-label">School name</label>
+                <input type="text" name="schoolName" id="schoolName" class="form-control" required autofocus />
+            </div>
+
+            <div class="form-actions">
+                <a asp-controller="User" asp-action="Admin" class="btn btn-outline-secondary">Back</a>
+                <button type="submit" class="btn btn-primary">Add school</button>
+            </div>
+        </form>
+    </div>
+</div>

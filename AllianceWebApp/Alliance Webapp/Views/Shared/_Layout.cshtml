@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -11,36 +12,38 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-dark app-navbar mb-3">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Item" asp-action="Index">Alliance_Webapp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <a class="navbar-brand" asp-controller="Item" asp-action="Index">
+                    <img src="~/images/alliance.jpg" alt="The Alliance" />
+                </a>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Item" asp-action="Index">Inventory</a>
+                                <a class="nav-link" asp-controller="Item" asp-action="Index">Inventory</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="User" asp-action="EditUser"
+                                   asp-route-id="@User.FindFirstValue(ClaimTypes.NameIdentifier)">Edit Profile</a>
                             </li>
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Admin</a>
+                                    <a class="nav-link" asp-controller="User" asp-action="Admin">Admin Page</a>
                                 </li>
                             }
-                            <li class="nav-item">
+                            <li class="nav-item ms-sm-auto">
                                 <form method="post" asp-controller="User" asp-action="Logout">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">Log out (@User.Identity.Name)</button>
+                                    <button type="submit" class="nav-link btn btn-link">Log out (@User.Identity.Name)</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="User" asp-action="Login">Log in</a>
+                                <a class="nav-link" asp-controller="User" asp-action="Login">Log in</a>
                             </li>
                         }
                     </ul>
