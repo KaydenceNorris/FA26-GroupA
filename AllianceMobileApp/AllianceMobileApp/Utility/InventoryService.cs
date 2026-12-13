@@ -12,14 +12,11 @@ namespace AllianceMobileApp.Utility
 {
     public class InventoryService : IInventoryService
     {
-        private readonly HttpContext _context;
-        private readonly IHttpClientFactory _factory;
         private readonly HttpClient _httpClient;
         private readonly JsonSerializerOptions _jsonSerializerOptions;
 
-        public InventoryService(IHttpClientFactory factory, HttpClient httpClient)
+        public InventoryService(HttpClient httpClient)
         {
-            _factory = factory;
             _httpClient = httpClient;
             _jsonSerializerOptions = new JsonSerializerOptions
             {
@@ -27,7 +24,6 @@ namespace AllianceMobileApp.Utility
                 WriteIndented = true
             };
         }
-        private record ApiLoginResponse(bool Status, string? Message, string? AuthToken);
         
         #region Add Supply Stock
         public async Task<ChangeStockResponseModel> AddSupplyStock(int item_Id, int amountToAdd)
@@ -99,75 +95,24 @@ namespace AllianceMobileApp.Utility
         #region Login
         public async Task<LoginResponseModel?> Login(UserModel userModel)
         {
-            var client = _factory.CreateClient("Api");
-            
-            HttpResponseMessage response;
             try
             {
-                response = await client.PostAsJsonAsync("User/LoginUser", userModel);
+                
+                var jsonContent = new StringContent(JsonSerializer.Serialize(userModel, _jsonSerializerOptions), Encoding.UTF8, "application/json");
+                using var response = await _httpClient.PostAsync("User/LoginUser", jsonContent);
+                await using var responseStream = await response.Content.ReadAsStreamAsync();
+                var User = await JsonSerializer.DeserializeAsync<LoginResponseModel>(responseStream, _jsonSerializerOptions);
+                if (User.StatusCode != 200 || User.User == null)
+                {
+                    await Shell.Current.DisplayAlertAsync("Error", "Invalid Username And Password", "Close");
+                }
+                return User;
             }
             catch (HttpRequestException)
             {
-                await Shell.Current.DisplayAlertAsync("Whoops!", "Seems we can't reach the Server right now", "Close");
+                await Shell.Current.DisplayAlertAsync("Error", "Server Not Connected!", "Close");
                 return null;
             }
-            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                await Shell.Current.DisplayAlertAsync("Whoops!", "Invalid Email or Password", "Close");
-                return null;
-            }
-            response.EnsureSuccessStatusCode();
-
-            var login = await response.Content.ReadFromJsonAsync<LoginResponseModel>();
-            if (login == null || !login.Status || string.IsNullOrEmpty(login.AuthToken)) 
-            {
-                await Shell.Current.DisplayAlertAsync("Whoops!", "Invalid Email or Password", "Close");
-                return null;
-            }
-
-            //Read Token User Details
-            var jwt = new JwtSecurityTokenHandler().ReadJwtToken(login.AuthToken);
-            var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
-            var role = jwt.Claims.FirstOrDefault(c => c.Type == "role")?.Value;
-
-            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(role))
-            {
-                await Shell.Current.DisplayAlertAsync("Whoops!", "The Login Token was Missing User details.", "Close");
-                return null;
-            }
-
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.Name, email),
-                new(ClaimTypes.Role, role)
-            };
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-            var properties = new AuthenticationProperties
-            {
-                ExpiresUtc = new DateTimeOffset(jwt.ValidTo)
-            };
-            properties.StoreTokens(new[]
-            {
-                new AuthenticationToken { Name = "access_token", Value = login.AuthToken}
-            });
-
-            //Line Trouble, Won't Build due to context.
-            await _context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties);
-
-            return login;
-
-            //{
-            //    var jsonContent = new StringContent(JsonSerializer.Serialize(userModel, _jsonSerializerOptions), Encoding.UTF8, "application/json");
-            //    using var response = await _httpClient.PostAsync("User/LoginUser", jsonContent);
-            //    await using var responseStream = await response.Content.ReadAsStreamAsync();
-            //    var User = await JsonSerializer.DeserializeAsync<LoginResponseModel>(responseStream, _jsonSerializerOptions);
-            //    if (User == null)
-            //    {
-            //        throw new Exception("Failed to deserialize");
-            //    }
-            //    return User;
-            //}
 
         }
         #endregion
