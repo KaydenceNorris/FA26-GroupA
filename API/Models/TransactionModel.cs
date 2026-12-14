@@ -14,6 +14,7 @@ namespace AllianceInventoryApi.Models
         public string Change_Desc { get; set; }
         public string Old_Value { get; set; }
         public string New_Value { get; set; }
+        public string? Reason { get; set; }
         [NotMapped]
         public string? User_Email { get; set; }
         [NotMapped]
